@@ -1,4 +1,4 @@
-"""用标准库重算审阅稿中的参数表和典型算例，再与对应小节中的印刷值比对。"""
+"""用标准库重算复核稿中的参数表和典型算例，再与对应小节中的印刷值比对。"""
 import json
 import math
 import re
@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-BODY = '\n'.join((ROOT / f'part{i}.tex').read_text(encoding='utf8') for i in range(1, 7))
+BODY = '\n'.join((ROOT / f'part{i}.tex').read_text(encoding='utf8') for i in range(1, 8))
 PAGES = {p.partition('}')[0]: p.partition('}')[2] for p in BODY.split(r'\topic{')[1:]}
 checked = 0
 
@@ -68,9 +68,11 @@ for v in (normal, normal*1.5*(1+em(400, 2.78, 1400)), added, aggravated, aggrava
     printed('amp', v)
 printed('trans', L*2.75*(1+em(400, 16, 2000))*resist(.1))
 printed('freeze', 2*math.sqrt(5*2*min(.8, 1)+4)-4, 2)
-shield = 1851*(1+em(400, 4.44, 1400))*1.15
-for absorption in (1, 2.5):
-    printed('freeze', shield*absorption)
+printed('amp', 6+5*min(.8, 1))
+shield = 1851.06*(1+em(400, 4.44, 1400))*1.15
+printed('freeze', shield, 2)
+printed('freeze', shield*2.5)
+printed('freeze', 1851.06*(1+em(400, 40/9, 1400))*1.15*2.5)
 for n in (1, 2):
     printed('cores', n*L*3*(1+em(800, 16, 2000))*resist(.1))
 
@@ -109,6 +111,20 @@ printed('vesna', direct(2000*2.016, 1))
 flat = min((55000-40000)/1000*260, 6500)
 printed('vesna', flat)
 printed('vesna', direct(2000*2.016, 1, flat=flat, res=.10-.35))
+
+printed('sc', 50+28+8, 0, r'\%')
+# 两个完整算例。不在中间环节取整，前后手顺序与每段贡献排序分开验算。
+hydro_first, pyro_first = 300+900*1.5, 900+300*2
+for answer in (hydro_first, pyro_first, hydro_first-pyro_first):
+    printed('vapcase', answer)
+require(math.isclose(.8-.5*1, .3) and .8 <= 2*.5 and 1.6 <= 1*2, '蒸发余量错误')
+w = direct(L, .75, m=0)
+ice = direct(L, 2, m=0, res=.30)
+wd, cd = mix(2*w, w), mix(2*ice, 2.5*ice)
+for factor in (w, ice):
+    printed('starcase', factor, 2)
+for damage in (wd, cd, wd+cd):
+    printed('starcase', damage)
 
 records = json.loads((ROOT/'调研/7.2-索引.json').read_text(encoding='utf8'))
 ids = [record[0] for record in records]
