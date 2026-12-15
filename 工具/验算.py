@@ -1,12 +1,11 @@
 """用标准库重算复核稿中的参数表和典型算例，再与对应小节中的印刷值比对。"""
-import json
+from maint.book import codes, parts, sources
 import math
 import re
 from pathlib import Path
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
-BODY = '\n'.join((ROOT / f'part{i}.tex').read_text(encoding='utf8') for i in range(1, 8))
+BODY = '\n'.join(f.read_text(encoding='utf8') for f in parts(ROOT))
 PAGES = {p.partition('}')[0]: p.partition('}')[2] for p in BODY.split(r'\topic{')[1:]}
 checked = 0
 
@@ -126,13 +125,11 @@ for factor in (w, ice):
 for damage in (wd, cd, wd+cd):
     printed('starcase', damage)
 
-records = json.loads((ROOT/'调研/7.2-索引.json').read_text(encoding='utf8'))
-ids = [record[0] for record in records]
-urls = [url for _, _, _, *links in records for label, url in links]
-require(len(ids) == len(set(ids)), '有重复的资料编号')
-require(all(urlparse(url).scheme == 'https' and urlparse(url).netloc for url in urls), '资料 URL 格式错误')
+records = sources(ROOT)
+ids = list(records)
+urls = [url for _, _, _, *links in records.values() for label, url in links]
 for group in re.findall(r'\\(?:cites|clinks)\{([^}]+)\}', BODY):
-    for code in re.findall('[A-D][0-9]+', group):
+    for code in codes(group):
         require(code in ids, f'未找到资料编号 {code}')
 for ref in re.findall(r'\\(?:pg|tocrow)\{([^}]+)\}', BODY):
     require(ref in PAGES, f'未找到页签 {ref}')

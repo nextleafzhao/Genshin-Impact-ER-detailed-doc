@@ -14,3 +14,8 @@
 # 隐私清理备份与临时脚本
 _backup_privacy/
 _*.py
+
+# 本地审阅报告、编译预览与 Python 缓存
+/.维护/
+__pycache__/
+*.py[cod]
