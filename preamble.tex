@@ -46,12 +46,45 @@
 \definecolor{amber}{HTML}{995520}
 \definecolor{leaf}{HTML}{397043}
 \definecolor{lake}{HTML}{235F8C}
+% 反应名与概念术语配色：沿用 5476873 的 bwiki 取色。
+\definecolor{termcolor}{HTML}{1F6F6B}   % 概念名词
+\definecolor{rxamp}{HTML}{C2611E}       % 增幅类
+\definecolor{rxtrans}{HTML}{1E6FA8}     % 剧变类
+\definecolor{rxcryst}{HTML}{8A6A1E}     % 结晶类
+\definecolor{rxcata}{HTML}{2F8B4C}      % 激化类
+\definecolor{rxlunar}{HTML}{4A5CC4}     % 月曜类
+\definecolor{rxstellar}{HTML}{A8559B}   % 星烁类
+\definecolor{rxlc}{HTML}{9245E6}        % 月感电（雷元素色）
+\definecolor{rxlb}{HTML}{619E7F}        % 月绽放（草元素色）
+\definecolor{rxlcrys}{HTML}{A99847}     % 月结晶（岩元素色）
+\definecolor{rxssc}{HTML}{8784E0}       % 星超导（蓝紫）
+\definecolor{rxssw}{HTML}{2BC5A2}       % 星扩散（风元素色）
+\definecolor{bwikiDesc}{HTML}{BA7920}   % 月兆、辉映、擢升等描述色
+\definecolor{prism}{HTML}{6D8DFB}        % 星辉棱晶、递变信标
 \colorlet{accent}{teal}
 \newcommand{\ui}{\sffamily\bfseries}
 \newcommand{\kw}[1]{{\ui\color{ink}#1}}
 \newcommand{\emphc}[1]{{\ui\color{accent}#1}}
-\newcommand{\lun}[1]{{\ui\color{moon}#1}}
-\newcommand{\strx}[1]{{\ui\color{star}#1}}
+% 反应名：类别色；月曜、星烁的五个反应另用各自元素色并加浅投影。
+\newcommand{\rxAmp}[1]{\textcolor{rxamp}{\textbf{#1}}}
+\newcommand{\rxTrans}[1]{\textcolor{rxtrans}{\textbf{#1}}}
+\newcommand{\rxCryst}[1]{\textcolor{rxcryst}{\textbf{#1}}}
+\newcommand{\rxCata}[1]{\textcolor{rxcata}{\textbf{#1}}}
+\newcommand{\rxLunar}[1]{\textcolor{rxlunar}{\textbf{#1}}}
+\newcommand{\rxStellar}[1]{\textcolor{rxstellar}{\textbf{#1}}}
+\newcommand{\rxLC}[1]{\texorpdfstring{\leavevmode\rlap{\kern0.4pt\lower0.4pt\hbox{\textcolor{rxlc!30}{\textbf{#1}}}}\textcolor{rxlc}{\textbf{#1}}}{#1}}
+\newcommand{\rxLB}[1]{\texorpdfstring{\leavevmode\rlap{\kern0.4pt\lower0.4pt\hbox{\textcolor{rxlb!30}{\textbf{#1}}}}\textcolor{rxlb}{\textbf{#1}}}{#1}}
+\newcommand{\rxLCrys}[1]{\texorpdfstring{\leavevmode\rlap{\kern0.4pt\lower0.4pt\hbox{\textcolor{rxlcrys!30}{\textbf{#1}}}}\textcolor{rxlcrys}{\textbf{#1}}}{#1}}
+\newcommand{\rxSSC}[1]{\texorpdfstring{\leavevmode\rlap{\kern0.4pt\lower0.4pt\hbox{\textcolor{rxssc!30}{\textbf{#1}}}}\textcolor{rxssc}{\textbf{#1}}}{#1}}
+\newcommand{\rxSSW}[1]{\texorpdfstring{\leavevmode\rlap{\kern0.4pt\lower0.4pt\hbox{\textcolor{rxssw!30}{\textbf{#1}}}}\textcolor{rxssw}{\textbf{#1}}}{#1}}
+% 概念术语：沿用 bwiki 描述色、雷／草／风／岩色，以及星辉棱晶的蓝色。
+\newcommand{\termDesc}[1]{\textcolor{bwikiDesc}{\textbf{#1}}}
+\newcommand{\termElectro}[1]{\textcolor{rxlc}{\textbf{#1}}}
+\newcommand{\termDendro}[1]{\textcolor{rxlb}{\textbf{#1}}}
+\newcommand{\termAnemo}[1]{\textcolor{rxssw}{\textbf{#1}}}
+\newcommand{\termGeo}[1]{\textcolor{rxlcrys}{\textbf{#1}}}
+\newcommand{\termPrism}[1]{\textcolor{prism}{\textbf{#1}}}
+\newcommand{\term}[1]{\textcolor{termcolor}{\textbf{#1}}}
 \newcommand{\ico}[2][1.15em]{\raisebox{-0.18em}{\includegraphics[height=#1]{icons/#2.png}}}
 \newcommand{\el}[2]{\mbox{\ico{#1}\,#2}}
 \newcommand{\pg}[1]{\hyperref[#1]{\textcolor{accent}{第\,\pageref*{#1}\,页}}}

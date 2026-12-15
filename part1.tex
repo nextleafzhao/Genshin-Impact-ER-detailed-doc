@@ -12,19 +12,19 @@
 \kw{目录}\hfill\smash{\textcolor{muted}{\small 点击条目跳转}}
 \par\vspace{1mm}
 \tocrow{map}{01}{反应速查}{七元素配对表与后续反应}
-\tocrow{party}{02}{队伍系统}{席位、回能、共鸣、月兆、魔导与辉映}
+\tocrow{party}{02}{队伍系统}{席位、回能、共鸣、\termDesc{月兆}、魔导与\termDesc{辉映}}
 \tocrow{au}{03}{元素附着与触发}{元素量、附着间隔与伤害次数}
 \tocrow{base}{04}{伤害计算}{基础伤害、暴击、防御、抗性与元素精通}
-\tocrow{amp}{05}{常规反应}{增幅、激化、剧变、冻结与结晶}
-\tocrow{special}{06}{月曜与星烁的计算}{反应伤害、天赋直伤与多人加权}
-\tocrow{lc}{07}{月曜反应}{雷暴云、草露与月笼谐奏}
-\tocrow{sc}{08}{星烁反应}{极星辉域、递变信标与两类风旋}
+\tocrow{amp}{05}{常规反应}{\rxAmp{增幅}、\rxCata{激化}、\rxTrans{剧变}、\rxTrans{冻结}与\rxCryst{结晶}}
+\tocrow{special}{06}{\rxLunar{月曜}与\rxStellar{星烁}的计算}{反应伤害、天赋直伤与多人加权}
+\tocrow{lc}{07}{\rxLunar{月曜}反应}{\term{雷暴云}、\termDendro{草露}与\termGeo{月笼谐奏}}
+\tocrow{sc}{08}{\rxStellar{星烁}反应}{\termElectro{极星辉域}、\termPrism{递变信标}与两类风旋}
 \tocrow{history}{09}{附录}{版本沿革、术语与资料索引}
-\tocrow{vapcase}{10}{完整算例}{入门看蒸发的先后手，进阶看星扩散的两段伤害}
+\tocrow{vapcase}{10}{完整算例}{入门看\rxAmp{蒸发}的先后手，进阶看\rxSSW{星扩散}的两段伤害}
 \vspace{2mm}
 \subt{7.1 与 7.2 的关键变化}
-\lab{7.1\quad 星扩散}{薇斯纳可将冰扩散转为星扩散。沃雅妮莎会改变风旋及其增益。7.1 还修复了部分冰元素角色的贡献被漏算的问题。详见\pg{vesna}。}
-\lab{7.2\quad 星超导}{米提亚在队时，递变信标取代星辉棱晶，极星辉域随当前场上角色移动。瓦列里的辉映状态决定他能强化哪类雷伤。详见\pg{mitya}。}
+\lab{7.1\quad \rxSSW{星扩散}}{薇斯纳可将冰\rxTrans{扩散}转为\rxSSW{星扩散}。沃雅妮莎会改变风旋及其增益。7.1 还修复了部分冰元素角色的贡献被漏算的问题。详见\pg{vesna}。}
+\lab{7.2\quad \rxSSC{星超导}}{米提亚在队时，\termPrism{递变信标}取代\termPrism{星辉棱晶}，\termElectro{极星辉域}随当前场上角色移动。瓦列里的\termDesc{辉映}状态决定他能强化哪类雷伤。详见\pg{mitya}。}
 \subt{按问题查阅}
 \lab{没有触发预期的反应}{先在\pg{map}查元素配对，再看\pg{moonteam}和\pg{starteam}的转化天赋。队伍条件满足后，检查\pg{icd}的附着间隔。}
 \lab{计算值和屏幕数字不同}{先按\pg{base}区分单次命中与平均伤害，再核对\pg{special}的伤害来源和\pg{weight}的多人加权。}
@@ -36,19 +36,19 @@
 
 \chap{01}{反应速查}{teal}
 \topic{map}{01}{七种元素相遇时会发生什么}
-\lead{部分攻击会在敌人身上留下短暂的元素标记，称为「附着」。再施加能与它反应的元素，就会触发反应。例如，对已有水附着的敌人施加火，就会触发蒸发。}
+\lead{部分攻击会在敌人身上留下短暂的元素标记，称为「附着」。再施加能与它反应的元素，就会触发反应。例如，对已有水附着的敌人施加火，就会触发\rxAmp{蒸发}。}
 \tcap{pairs}{每对只列一次，行列不分先后。横线表示不直接反应，灰色空格为已列组合或同元素。}
 \reactionMap
 \sm{双行格的上行是常规反应，下行是特定队伍开启的变体。普通敌人身上，风、岩通常作后手。}
 \subt{已有状态或产物能引发哪些反应}
 {\tstyle\begin{tabularx}{\linewidth}{L{2.5cm}L{4.7cm}Y}
 \thead\hd{当前状态}&\hd{后续操作}&\hd{结果}\rw
-冻结&钝击命中&碎冰造成物理伤害。见\pg{freeze}。\rw
-原激化&再次施加雷或草&分别触发超激化或蔓激化，强化这次伤害。见\pg{amp}。\rw
-草原核&等待、施加雷或施加火&分别对应迸发、超绽放或烈绽放。见\pg{cores}。\rw
+\rxTrans{冻结}&钝击命中&\rxTrans{碎冰}造成物理伤害。见\pg{freeze}。\rw
+\rxCata{原激化}&再次施加雷或草&分别触发\rxCata{超激化}或\rxCata{蔓激化}，强化这次伤害。见\pg{amp}。\rw
+草原核&等待、施加雷或施加火&分别对应迸发、\rxTrans{超绽放}或\rxTrans{烈绽放}。见\pg{cores}。\rw
 \end{tabularx}\par}
 \begin{aside}{两行会一起触发吗}
-以水和草为例。有转化天赋时，月绽放取代普通绽放，一次反应只生成一枚核心，并开始或延续草露的补充。草原核迸发和消耗草露造成的伤害分别计算。见\pg{lb}。
+以水和草为例。有转化天赋时，\rxLB{月绽放}取代普通\rxTrans{绽放}，一次反应只生成一枚核心，并开始或延续\termDendro{草露}的补充。草原核迸发和消耗\termDendro{草露}造成的伤害分别计算。见\pg{lb}。
 \end{aside}
-\sm{蒸发和融化放大当次命中，见\pg{amp}。超载等剧变反应另算一笔伤害，见\pg{trans}。想先跟着例子算一次，可以从\pg{vapcase}开始。}
-\source{资料\quad \cites{A1–A6、B2、B4}\quad 常规反应按作用结果分类，月曜、星烁按游戏内名称归类。文中的「直伤」特指天赋直接造成且视为相应反应伤害的部分。}
+\sm{\rxAmp{蒸发}和\rxAmp{融化}放大当次命中，见\pg{amp}。\rxTrans{超载}等\rxTrans{剧变}反应另算一笔伤害，见\pg{trans}。想先跟着例子算一次，可以从\pg{vapcase}开始。}
+\source{资料\quad \cites{A1–A6、B2、B4}\quad 常规反应按作用结果分类，\rxLunar{月曜}、\rxStellar{星烁}按游戏内名称归类。文中的「直伤」特指天赋直接造成且视为相应反应伤害的部分。}
