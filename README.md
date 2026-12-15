@@ -4,7 +4,21 @@
 
 原稿整理为梅普露（UID 163618746），编排为娜洛。本次基于 7.0 版初稿修订，保留原始素材、核查笔记和许可文件。
 
-## 从哪里开始读
+## 查看历史与维护工具
+
+本分支 `feature/maintenance` 开发半自动维护工具。初始文档与 `doc-7.2-r2` 相同，`main` 保留 R2 的交付快照。随包的 `审阅对照` 目录提供原稿至 R2、两轮修订之间及工具分支的离线差异。解压时请保留隐藏的 `.git` 目录。
+
+- **人类审阅者**　打开对照页即可检索改动、逐文件批注及导出记录。阅读[维护指南](工具/维护指南.md)可了解怎样继续更新文档。
+- **维护者或 Agent**　先查看[协作约定](AGENTS.md)。命令行工具使用 Python 3.10+、Git 与标准库。编译预览另需 XeLaTeX。默认离线运行。
+
+```bash
+git log --oneline --graph --all --decorate
+python 工具/维护.py check
+python 工具/维护.py find 星扩散
+python 工具/维护.py compare base-7.0 doc-7.2-r2
+```
+
+## 7.2 复核稿的阅读路线
 
 - **接着上轮审阅**　全书 32 页。第 1 至 30 页的主题与书签沿用首轮位置，批注可以继续按原页码定位。先看[本轮变更与证据取舍](调研/06-复核稿R2变更与依据.md)。第 15 页调整了结晶护盾的计算精度，第 25、28 页区分首次生成风旋与后续叠加。
 - **初次阅读**　从第 2 页查配对，再看第 31 页安柏和芭芭拉的例子。第 3 至 8 页说明队伍，若想弄清下一击还能否反应，可对照第 9、10、13 页。
@@ -13,7 +27,7 @@
 
 ## 编译与阅读
 
-可直接打开包内的 `元素反应机制详解-7.2版复核稿-R2.pdf`。自行编译时，使用包含 XeLaTeX、fontspec、AMS、geometry、array、tabularx、booktabs、fancyhdr、TikZ、tcolorbox、hyperref 等包的 TeX Live 环境。项目采用 UTF-8 编码，所有引用文件和图标均为相对路径。请先进入本目录，再连续执行两次命令。
+7.2 版可直接打开包内的 `元素反应机制详解-7.2版复核稿-R2.pdf`。自行编译时，使用包含 XeLaTeX、fontspec、AMS、geometry、array、tabularx、booktabs、fancyhdr、TikZ、tcolorbox、hyperref 等包的 TeX Live 环境。项目采用 UTF-8 编码，所有引用文件和图标均为相对路径。请先进入本目录，再连续执行两次命令。
 
 ```bash
 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error "元素反应机制详解-7.2版.tex"
@@ -48,7 +62,7 @@ xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error "元素反应�
 
 ## 如何复核
 
-本包采用 XeLaTeX（TeX Live 2025/dev）与 Noto 简体中文字体编译。包内 PDF 的 32 页对应 42 个书签。
+7.2 复核稿采用 XeLaTeX（TeX Live 2025/dev）与 Noto 简体中文字体编译。该稿的 32 页对应 42 个书签。
 
 以下两项为可选的维护工具，仅依赖 Python 3 标准库。在项目根目录执行。
 
