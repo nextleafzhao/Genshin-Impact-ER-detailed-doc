@@ -107,10 +107,10 @@ for base, step in ((131.33, .9), (43.78, .3)):
     pct = base+40*step
     printed('mitya', pct, 2, r'\%')
     printed('mitya', pct*2000/100)
-printed('vesna', direct(2000*2.016, 1))
+printed('vesna', direct(2000*2.016*1.2, 1))
 flat = min((55000-40000)/1000*260, 6500)
 printed('vesna', flat)
-printed('vesna', direct(2000*2.016, 1, flat=flat, res=.10-.35))
+printed('vesna', direct(2000*2.016*1.2, 1, flat=flat, res=.10-.35))
 
 printed('sc', 50+28+8, 0, r'\%')
 # 两个完整算例。不在中间环节取整，前后手顺序与每段贡献排序分开验算。
