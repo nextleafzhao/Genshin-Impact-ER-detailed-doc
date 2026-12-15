@@ -12,15 +12,21 @@
 % 用 XeTeX 的中文断行和 OpenType 字体。可选思源系列或 TeX Live 自带 Fandol。
 \IfFontExistsTF{Noto Serif CJK SC}{
  \setmainfont{Noto Serif CJK SC}[BoldFont={Noto Serif CJK SC Bold}]
- \setsansfont{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
 }{
  \IfFontExistsTF{Source Han Serif SC}{
  \setmainfont{Source Han Serif SC}
- \setsansfont{Source Han Sans SC}
  }{
  \setmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf]
- \setsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
  }}
+\IfFontExistsTF{Noto Sans CJK SC}{
+ \setsansfont{Noto Sans CJK SC}[BoldFont={Noto Sans CJK SC Bold}]
+}{
+ \IfFontExistsTF{Source Han Sans SC}{
+ \setsansfont{Source Han Sans SC}[AutoFakeBold=2]
+ }{
+ \setsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+ }
+}
 % 图注、表注和来源与正文使用同一套字形，确保跨平台断行稳定。
 \XeTeXlinebreaklocale "zh"
 \XeTeXlinebreakskip=0pt plus .8pt minus .12pt
