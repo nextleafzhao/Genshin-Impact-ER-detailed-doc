@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>审阅 · 元素反应机制详解</title>
+<style>
+:root {color-scheme:light;--ink:#152f3b;--teal:#006d69;--muted:#526773;--rule:#dae3e5;--paper:#fff;--base:#f2f6f6;--plus:#087454;--minus:#ae383c}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--base);font:14px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}
+header{background:#11333e;color:#fff}header>div,main{max-width:1450px;margin:auto;padding:20px 3.2vw}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+.brand{font-weight:650;font-size:13px;letter-spacing:.08em;color:#9fddd4}.label{padding:2px 9px;background:#28505a;color:#e6fbf5;border-radius:5px;font-weight:500;font-size:12px}
+h1{font-size:clamp(21px,2.5vw,30px);margin:6px 0;line-height:1.45;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0;font-weight:650;overflow-wrap:anywhere}.mono,.stats,.sign,.line,.num{font:13px/1.65 ui-monospace,Consolas,monospace}
+.mono{color:#c5d4d7}.stats{font-size:14px}.muted,small,.empty{color:var(--muted)}
+button,input,textarea,select{border:1px solid #c6d3d8;border-radius:6px;padding:7px 11px;font:inherit;background:#fff;color:inherit;min-width:0}
+button,select,summary{cursor:pointer}button:hover{border-color:var(--teal);color:var(--teal)}
+button.primary{color:white;background:var(--teal);border-color:var(--teal)}button.primary:hover{background:#00534f}
+button:disabled{opacity:.35;cursor:default}input[type=checkbox]{accent-color:var(--teal)}
+header button{background:#effbf9;color:#124941}header input{background:white;color:var(--ink);width:132px}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.bar{padding:13px 18px}#work{display:grid;grid-template-columns:minmax(250px,26%) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
+aside{position:sticky;top:12px}#list{max-height:65vh;overflow:auto;border-top:1px solid var(--rule);padding:5px}
+.menu{padding:13px}#query{width:100%}.item{display:block;width:100%;border:0;text-align:left;margin:2px 0;border-radius:5px;padding:10px 12px;overflow-wrap:anywhere}
+.item[aria-current=true]{color:#055854;background:#def1ed;box-shadow:inset 3px 0 var(--teal)}
+.item:hover{background:#eef6f6}.item span{display:block;font-weight:600}.item small{display:block;margin-top:2px}
+.add{color:var(--plus)}.del{color:var(--minus)}#panel{min-width:0}#tools{border-bottom:1px solid var(--rule);background:#f9fbfb}
+#diff{max-height:64vh;overflow:auto;padding-bottom:9px}#diff>div{display:grid;grid-template-columns:42px 42px 23px 1fr;min-width:0}
+#diff .hunk{display:block;color:#426679;background:#e9f1f6;padding:8px 15px;font-size:12px;margin:10px 0}
+.line{font-size:14px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;padding:3px 14px 3px 0;tab-size:3}
+.num,.sign{color:#69808c;user-select:none;text-align:right;border-right:1px solid #0000000d;padding:5px 7px 0 2px;font-size:12px}
+.sign{border:0;text-align:center;padding:5px 0;font-weight:bold}.insert{background:#e6f7ed}.remove{background:#fff0ed}
+.insert .sign{color:var(--plus)}.remove .sign{color:var(--minus)}.insert mark{background:#b6eacf}.remove mark{background:#ffd1c6}
+mark{color:inherit}#diff.only .same{display:none}.empty{padding:24px;overflow-wrap:anywhere}
+#decision{border-top:1px solid var(--rule)}textarea{width:100%;margin-top:10px;resize:vertical}#status{font-size:13px;color:#c6f7ed}
+summary{color:var(--teal);font-weight:650}#tasks section{margin-top:8px;padding:12px 0;border-top:1px solid var(--rule);overflow-wrap:anywhere}
+#tasks a{color:var(--teal);margin-right:13px;display:inline-block}#tasks p{margin:4px 0}#notice{color:#923b18}
+footer{margin:15px 0}#nav{display:flex;gap:6px}#nav button{padding:4px 11px}#selection{margin-top:8px;font-size:13px;justify-content:space-between}
+[hidden]{display:none!important}
+@media(max-width:760px){#work{display:block}aside{position:static;margin-bottom:12px}#list{max-height:21vh}header>div,main{padding:14px}#diff>div{grid-template-columns:30px 30px 16px 1fr}.num{font-size:10px}.line{font-size:13px}#diff{max-height:60vh}.bar{padding:11px}.row{gap:7px}}
+</style></head>
+<body><header><div class="row between">
+<div><div class="row brand">元素反应机制详解 <span class="label" id="mode"></span></div>
+<h1 id="heading"></h1><div class="mono" id="hash"></div></div>
+<div><div class="row"><input placeholder="审阅人" id="reviewer" aria-label="审阅人" maxlength="60">
+<button id="restore">导入记录</button><input type="file" id="load" accept=".json" hidden>
+<button id="save">导出评语与决定 ↓</button></div><div id="status" aria-live="polite"></div></div>
+</div></header>
+<main>
+<div class="card bar"><div class="row between"><div class="row"><b id="count"></b><b class="stats add" id="plus"></b><b class="stats del" id="minus"></b></div>
+<div id="progress" class="muted"></div></div>
+<div id="notice"></div><details id="info" hidden><summary id="summary"></summary><div id="tasks"></div></details></div>
+<div id="work">
+<aside class="card"><div class="menu">
+<input id="query" type="search" aria-label="搜索文件与差异" placeholder="搜索文件名或差异正文">
+<div class="row" id="selection"><select id="filter" aria-label="审核状态"><option>所有文件</option><option>待审</option><option>通过</option><option>需修改</option><option>暂缓</option></select><span id="found" class="muted"></span></div></div>
+<nav id="list" aria-label="已改动的文件"></nav></aside>
+<article class="card" id="panel">
+<div class="bar"><div class="row between"><h2 id="file"></h2>
+<div id="nav"><button id="prev">上一份</button><button id="next">下一份</button></div></div>
+<div id="desc" class="muted"></div></div>
+<div id="tools" class="bar row between"><span class="row"><b class="del">− 旧稿</b><b class="add">+ 新稿</b><span class="muted">行号从左至右为旧、新</span></span>
+<label><input type="checkbox" id="only"> 隐藏未改动行</label></div>
+<div id="diff" tabindex="0"></div>
+<div class="bar" id="decision"><div class="row between"><label>本文件决定　<select id="verdict"><option>待审</option><option>通过</option><option>需修改</option><option>暂缓</option></select></label>
+<button class="primary" id="pass">通过并看下一份</button></div>
+<textarea rows="2" id="comment" placeholder="评语可写明小节、需要改动的句子、复测条件或补充来源。" aria-label="文件评语"></textarea></div>
+</article></div>
+<footer class="muted">本页离线运行。关闭前请导出记录，之后可在同一版审阅页继续填写。需要查阅原文时，点击资料链接会打开外部网站。二进制文件请另行打开核对。</footer>
+</main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("data").textContent);
+const historyMode=data.mode==="history";
+const files=data.files, kinds={M:"修改",A:"新增",D:"移除",T:"类型变化"};
+let selected=files[0], visible=files, dirty=false;
+const verdicts=Object.fromEntries(files.map(f=>[f.name,{state:"待审",comment:""}]));
+function el(tag,text,cls=""){const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;}
+function status(text){$("status").textContent=text;}
+function changed(){dirty=true;status("有未导出的改动");}
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+$("mode").textContent=historyMode?"历史对照":"候选稿审阅";
+$("heading").textContent=historyMode?data.title:"原神 "+data.title+" · 版本审阅";
+$("hash").textContent=(historyMode?"提交 ":"基线 ")+data.base.slice(0,10)+"  →  "+(historyMode?"提交 ":"暂存树 ")+data.tree.slice(0,10);
+$("count").textContent=files.length+" 个文件";
+for(const [key,field,sign] of [["plus","added","+"],["minus","deleted","−"]]){
+ $(key).textContent=sign+files.reduce((n,f)=>n+f[field],0)+" 行";
+}
+if(historyMode)status("历史评语可用于讨论，不计作新版审核。");
+else{
+ $("info").hidden=false;
+ $("notice").textContent=data.issues.length?"尚有 "+data.issues.length+" 项待处理，当前不能通过核验。":"";
+ $("summary").textContent="核对任务与资料（"+data.tasks.length+"） · "+(data.checks["页数"]?data.checks["页数"]+" 页已编译":"未在本轮编译 PDF");
+ $("tasks").append(el("p",data.checks["验算"]));
+ for(const msg of data.issues)$("tasks").append(el("p",msg,"del"));
+ for(const t of data.tasks){
+  const s=el("section","");s.append(el("b",t["编号"]+" · "+t["状态"]+"　"+t["事项"]),el("p",t["结论"]||"尚无结论"),el("small","页签 "+t["页签"].join("、")));
+  for(const code of t["依据"]){
+   const row=data.refs[code];if(!row)continue;
+   const p=el("p",code+"　"+row[0]+"　");
+   for(const [label,url] of row.slice(2)){if(!/^https:\/\//.test(url))continue;const a=el("a",label);a.href=url;a.rel="noopener noreferrer";a.target="_blank";p.append(a);}
+   s.append(p);
+  }$("tasks").append(s);
+ }
+}
+function progress(){
+ const cnt=s=>Object.values(verdicts).filter(r=>r.state===s).length;
+ $("progress").textContent=["待审","需修改","暂缓","通过"].map(s=>s+" "+cnt(s)).join("　·　");
+}
+function caption(f){return [kinds[f.kind]||f.kind,"+"+f.added+" −"+f.deleted,verdicts[f.name].state].join("　");}
+function menu(){
+ const q=$("query").value.trim().toLowerCase(), filter=$("filter").value;
+ visible=files.filter(f=>(filter==="所有文件"||verdicts[f.name].state===filter)&&(!q||f.name.toLowerCase().includes(q)||f.lines.some(l=>l.toLowerCase().includes(q))));
+ if(!visible.includes(selected))selected=visible[0];
+ $("found").textContent=visible.length+" / "+files.length;$("list").replaceChildren();
+ for(const f of visible){
+  const b=el("button","","item");b.setAttribute("aria-current",String(f===selected));
+  b.append(el("span",f.name),el("small",caption(f)));
+  b.onclick=()=>{selected=f;render();};$("list").append(b);
+ }
+ if(!visible.length)$("list").append(el("div","没有匹配项。可清空搜索或切换筛选。","empty"));
+ $("panel").hidden=!selected;progress();
+}
+function inline(n,s,t){
+ let i=0,j=0;
+ while(i<s.length&&s[i]===t[i])i++;
+ while(j<Math.min(s.length,t.length)-i&&s[s.length-1-j]===t[t.length-1-j])j++;
+ if(i+j<4){n.textContent=s;return;}
+ n.append(document.createTextNode(s.slice(0,i)),el("mark",s.slice(i,s.length-j)),document.createTextNode(s.slice(s.length-j)));
+}
+function render(){
+ menu();if(!selected)return;
+ const f=selected,k=visible.indexOf(f);
+ $("file").textContent=f.name;$("desc").textContent=caption(f);
+ $("prev").disabled=k===0;$("next").disabled=k===visible.length-1;
+ $("comment").value=verdicts[f.name].comment;$("verdict").value=verdicts[f.name].state;
+ const frag=document.createDocumentFragment();
+ if(f.note)frag.append(el("p",f.note,"empty"));
+ let old=0,now=0;
+ f.lines.forEach((line,i)=>{
+  const h=line.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/);
+  if(h){old=+h[1];now=+h[2];frag.append(el("div","原第 "+old+" 行　→　现第 "+now+" 行","hunk"));return;}
+  if(line.startsWith("\\"))return;
+  const add=line[0]==="+", del=line[0]==="-";
+  const row=el("div","",add?"insert":del?"remove":"same");
+  const content=el("span","","line");
+  const peer=f.lines[i+(add?-1:1)];
+  if((add&&peer?.startsWith("-")&&!f.lines[i-2]?.startsWith("-")&&!f.lines[i+1]?.startsWith("+"))||
+     (del&&peer?.startsWith("+")&&!f.lines[i-1]?.startsWith("-")&&!f.lines[i+2]?.startsWith("+")))inline(content,line.slice(1),peer.slice(1));
+  else content.textContent=line.slice(1);
+  row.append(el("span",add?"":old++,"num"),el("span",del?"":now++,"num"),el("span",line[0],"sign"),content);frag.append(row);
+ });
+ $("diff").replaceChildren(frag);$("diff").scrollTop=0;
+ const active=$("list").querySelector('[aria-current="true"]');
+ if(active&&active.offsetTop>$("list").scrollTop+$("list").clientHeight)$("list").scrollTop=active.offsetTop-100;
+}
+function move(n){selected=visible[visible.indexOf(selected)+n]||selected;render();}
+$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
+$("query").oninput=render;$("filter").onchange=render;
+$("only").onchange=()=>$("diff").classList.toggle("only",$("only").checked);
+$("reviewer").oninput=changed;
+$("comment").oninput=()=>{verdicts[selected.name].comment=$("comment").value;changed();};
+$("verdict").onchange=()=>{verdicts[selected.name].state=$("verdict").value;changed();render();};
+$("pass").onclick=()=>{verdicts[selected.name].state="通过";changed();move(1);};
+$("save").onclick=()=>{
+ const result={format:1,mode:data.mode,version:data.title,base:data.base,tree:data.tree,reviewer:$("reviewer").value.trim(),files:verdicts};
+ const a=el("a","");a.download="审阅-"+data.tree.slice(0,10)+".json";
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);dirty=false;status("已请求下载，请保存好审阅记录。");
+};
+$("restore").onclick=()=>$("load").click();
+$("load").onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const d=JSON.parse(await file.text());
+  if(d.format!==1||d.tree!==data.tree||d.base!==data.base||d.mode!==data.mode||d.version!==data.title||
+     typeof d.reviewer!=="string"||Object.keys(d.files).length!==files.length||
+     !files.every(f=>["待审","需修改","暂缓","通过"].includes(d.files[f.name]?.state)&&typeof d.files[f.name]?.comment==="string"))throw Error();
+  if(dirty&&!confirm("导入会替换本页尚未导出的评语。继续吗？"))return;
+  for(const f of files)verdicts[f.name]=d.files[f.name];
+  $("reviewer").value=d.reviewer;dirty=false;render();status("已载入同一版的审阅记录。");
+ }catch{status("导入失败，请检查记录格式与版本。");}
+ finally{e.target.value="";}
+};
+render();
+</script></body></html>
