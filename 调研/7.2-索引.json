@@ -67,6 +67,10 @@
     [
       "无神怜爱的雪国",
       "https://genshin.hoyoverse.com/en/news/detail/165655"
+    ],
+    [
+      "星扩散说明（繁中）",
+      "https://genshin.hoyoverse.com/m/zh-tw/news/detail/165655"
     ]
   ],
   [
@@ -97,8 +101,8 @@
   ],
   [
     "B1",
-    "BWIKI 与 Genshin Impact Wiki",
-    "八种共鸣、月兆与魔导。多人共鸣交叉核对。",
+    "队伍加成与共鸣",
+    "常规共鸣、月兆与魔导。试用角色测试限所列任务。",
     [
       "队伍加成",
       "https://wiki.biligame.com/ys/队伍加成"
@@ -106,6 +110,10 @@
     [
       "Team Bonus",
       "https://genshin-impact.fandom.com/wiki/Team_Bonus"
+    ],
+    [
+      "KQM 试用角色测试",
+      "https://library.keqingmains.com/evidence/combat-mechanics/elemental-effects/elemental-resonance"
     ]
   ],
   [
@@ -184,6 +192,19 @@
     [
       "快照",
       "https://library.keqingmains.com/combat-mechanics/snapshot-and-dynamic"
+    ]
+  ],
+  [
+    "B8",
+    "KQM 角色附着量",
+    "完全蓄力射击的火附着量、射程影响，以及芭芭拉第一段普攻的水附着量。",
+    [
+      "安柏",
+      "https://library.keqingmains.com/characters/pyro/amber"
+    ],
+    [
+      "芭芭拉",
+      "https://library.keqingmains.com/characters/hydro/barbara"
     ]
   ],
   [
@@ -390,8 +411,8 @@
   ],
   [
     "D3",
-    "结晶盾量测试",
-    "90 级基数约 1851，另查护盾刷新。",
+    "结晶盾量与精通",
+    "基数 1851.06。精通系数 4.44 和 40/9 的差异见第 15 页。",
     [
       "结晶盾研究",
       "https://wiki.biligame.com/ys/《关于反应产生结晶盾的研究报告》"
@@ -399,6 +420,22 @@
     [
       "KQM 测试记录",
       "https://library.keqingmains.com/evidence/combat-mechanics/elemental-effects/transformative-reactions"
+    ],
+    [
+      "KQM 护盾",
+      "https://library.keqingmains.com/combat-mechanics/damage/shields"
+    ],
+    [
+      "英文 Wiki",
+      "https://genshin-impact.fandom.com/wiki/Crystallize"
+    ],
+    [
+      "日文 Wiki",
+      "https://wikiwiki.jp/genshinwiki/シールド"
+    ],
+    [
+      "精通速查器",
+      "https://wiki.biligame.com/ys/Widget:精通数据速查器"
     ]
   ],
   [
@@ -450,6 +487,31 @@
     [
       "沃雅妮莎英文资料",
       "https://gi.gachabase.net/characters/10000140/vodyanitsa/release?lang=en"
+    ]
+  ],
+  [
+    "D7",
+    "辉域与风旋的计时",
+    "教程说明判定条件。其余为社区记录，比较时应区分计时对象与起点。",
+    [
+      "星超导教程",
+      "https://wiki.biligame.com/ys/教程：元素反应：星超导"
+    ],
+    [
+      "星扩散教程",
+      "https://wiki.biligame.com/ys/教程：元素反应：星扩散"
+    ],
+    [
+      "日文 Wiki",
+      "https://wikiwiki.jp/genshinwiki/元素反応について"
+    ],
+    [
+      "HoYoLAB",
+      "https://www.hoyolab.com/article/46754609"
+    ],
+    [
+      "Mobalytics",
+      "https://mobalytics.gg/genshin-impact/guides/stellar-swirl"
     ]
   ]
 ]
