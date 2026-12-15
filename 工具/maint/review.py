@@ -57,7 +57,7 @@ def staged(v):
             raise ValueError(f"尚未纳入 Git 的输入文件 {f}，请先确认是否加入")
     track = ledger(v).relative_to(ROOT).as_posix()
     tree = git("write-tree")
-    require(git("show", tree + ":" + track) == read(ledger(v)).strip(), "任务未暂存")
+    require(git("show", tree + ":" + track).replace("\r\n", "\n").lstrip("\ufeff") == read(ledger(v)).strip(), "任务未暂存")
     return plan, tree
 
 
@@ -66,7 +66,7 @@ def changed_topics(base, pages):
     known = set(git("ls-tree", "--name-only", base).splitlines())
     originals = {}
     for name in {pg.file for pg in pages.values()} & known:
-        text = re.sub(r"(?m)(?<!\\)%.*$", "", git("show", base + ":" + name))
+        text = re.sub(r"(?m)(?<!\\)%.*$", "", git("show", base + ":" + name).replace("\r\n", "\n"))
         hits = list(TOPIC.finditer(text))
         for i, m in enumerate(hits):
             end = hits[i+1].start() if i+1 < len(hits) else len(text)

@@ -100,6 +100,23 @@ class Maintenance(unittest.TestCase):
         self.assertIn("版本公告", str(result["待处理"]))
         self.assertIn(key, read(self.root/"维护"/self.new/"任务.json"))
 
+    def test_topic_coverage(self):
+        item = self.cli("plan", self.v)
+        path = Path(item["任务文件"])
+        tasks = json.loads(read(path))
+        for task in tasks["任务"]:
+            task.update({"状态": "无影响", "依据": ["A1"], "结论": "测试"})
+        tasks["任务"][0].update({"状态": "已修订", "页签": ["ss"], "依据": ["B5"]})
+        path.write_bytes(dump(tasks).replace("\n", "\r\n").encode())
+        p = self.root/"part5.tex"
+        old = read(p)
+        write(p, old.replace("月感电与雷暴云", "模拟变更"))
+        self.git("add", "-A")
+        self.assertIn("所列主题均未变动", str(self.cli("review", self.v, code=1)))
+        write(p, old.replace("星扩散的风伤与风旋冰伤", "星扩散的风与冰"))
+        self.git("add", "-A")
+        self.assertEqual(self.cli("review", self.v)["待处理"], [])
+
     def test_decisions(self):
         # 此处仅模拟 JSON 接口，测试数据不能用于实际审阅。
         plan = self.cli("plan", self.v, "--character", "</script><script>invalid()</script>")
