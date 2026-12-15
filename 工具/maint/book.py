@@ -112,9 +112,12 @@ def topics(root=ROOT):
 
 def sources(root=ROOT):
     path = root / "调研" / f"{current(root)}-索引.json"
-    rows = json.loads(read(path))
+    return validate_sources(json.loads(read(path)))
+
+
+def validate_sources(rows):
     result = {}
-    require(isinstance(rows, list) and rows, f"{path.name} 应是非空列表")
+    require(isinstance(rows, list) and rows, "来源索引应是非空列表")
     for row in rows:
         require(isinstance(row, list) and len(row) >= 4, f"缺少标题、说明或来源链接 {row!r}")
         code, title, note, *links = row

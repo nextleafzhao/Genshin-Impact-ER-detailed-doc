@@ -31,6 +31,12 @@ def parser():
     sub.add_argument("--title", required=True, help="经核对的正式版本标题")
     sub.add_argument("--date", required=True, help="核对日期 YYYY-MM-DD")
     sub.add_argument("--write", action="store_true", help="写入独立工作分支，保留旧版资料清单")
+    sub = command("source", "预览新增来源和任务关联，提供 --write 才写入", plan.add_source, True)
+    sub.add_argument("group", choices=list(book.HEADS), help="A 公告、B 规则、C 角色、D 实测")
+    sub.add_argument("--task", action="append", required=True, help="任务编号，如 T01，可重复")
+    for flag, tip in [("title", "组标题"), ("note", "支持什么结论"), ("label", "简短链接名"), ("url", "原文 HTTPS 链接")]:
+        sub.add_argument("--"+flag, required=True, help=tip)
+    sub.add_argument("--write", action="store_true", help="写入索引、任务及生成文件")
     sub = command("compare", "生成两个 Git 提交之间的离线对照页", review.compare)
     sub.add_argument("base", help="起点提交、分支或标签")
     sub.add_argument("to", help="终点提交、分支或标签")

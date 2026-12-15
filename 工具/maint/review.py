@@ -2,9 +2,8 @@
 from pathlib import Path
 import json
 import re
-import subprocess
 
-from .book import ROOT, OUTPUT, check, build, sources, topics, read, require, write, dump
+from .book import ROOT, OUTPUT, check, build, sources, topics, read, require, write, TOPIC
 from .plan import git, commit, ledger, load_plan, problems
 
 
@@ -53,7 +52,8 @@ def staged(v):
     require(not git("diff", "--name-only", "--"), "存在未暂存的改动。请先用 git diff 核对，再选择要暂存的文件")
     not_added = git("ls-files", "--others", "--exclude-standard", "-z").split("\0")
     for f in not_added:
-        if f.endswith((".tex", ".py", ".json", ".png")) and not f.startswith("调研/raw/"):
+        if (f.endswith(".tex") or (f.startswith(("工具/", "维护/", "icons/"))
+                and f.endswith((".py", ".png", ".json", ".html"))) or f.endswith("-索引.json")):
             raise ValueError(f"尚未纳入 Git 的输入文件 {f}，请先确认是否加入")
     track = ledger(v).relative_to(ROOT).as_posix()
     tree = git("write-tree")
@@ -61,16 +61,39 @@ def staged(v):
     return plan, tree
 
 
+def changed_topics(base, pages):
+    """逐小节对照，避免改同一文件的另一页就被视为一项任务已完成。"""
+    known = set(git("ls-tree", "--name-only", base).splitlines())
+    originals = {}
+    for name in {pg.file for pg in pages.values()} & known:
+        text = re.sub(r"(?m)(?<!\\)%.*$", "", git("show", base + ":" + name))
+        hits = list(TOPIC.finditer(text))
+        for i, m in enumerate(hits):
+            end = hits[i+1].start() if i+1 < len(hits) else len(text)
+            originals[m[1]] = text[m.start():end].strip()
+    return {k for k, pg in pages.items() if originals.get(k) != pg.text.strip()}
+
+
 def audit(v, pdf=False):
     plan, tree = staged(v)
     checks = build() if pdf else check()
     issues = problems(plan)
     files = changes(plan["基线"], tree)
-    edited = {f["name"] for f in files}
     pages = topics()
+    changed = changed_topics(plan["基线"], pages)
+    checks["改动页签"] = sorted(changed)
+    covered = set()
     for task in plan["任务"]:
-        if task["状态"] == "已修订" and not any(pages[k].file in edited for k in task["页签"] if k in pages):
-            issues.append(task["编号"] + " 标记为已修订，但所列主题文件均未变动，请核对")
+        if task["状态"] != "已修订":
+            continue
+        matched = changed.intersection(task["页签"])
+        covered.update(matched)
+        if not matched:
+            issues.append(task["编号"] + " 标记为已修订，但所列主题均未变动，请核对")
+        elif not any(set(task["依据"]).intersection(pages[k].sources) for k in matched):
+            issues.append(task["编号"] + " 的改动主题中未引用所列依据，请核对")
+    # 全书索引和版本标注由工具更新。其他正文变化提示由人判定影响范围。
+    checks["待留意页签"] = sorted(changed - covered - {"sources", "links"})
     require(staged(v)[1] == tree, "检查期间候选稿有变动，请重试")
     ref_ids = {code for task in plan["任务"] for code in task["依据"]}
     return dict(mode="review", title=v, base=plan["基线"], tree=tree, files=files, tasks=plan["任务"],

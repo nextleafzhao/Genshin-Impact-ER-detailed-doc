@@ -161,6 +161,51 @@ def problems(plan):
             messages.append(f"请在 history 版本沿革补入 {v} 条目")
         announcements = {k for t in plan["任务"] if t["类别"] == "版本公告" and t["状态"] == "已修订"
                          for k in t["依据"] if k.startswith("A")}
-        if not announcements.intersection(history.sources):
-            messages.append("缺少已修订的版本公告任务或沿革页未引用其 A 类依据")
+        valid = {c for c in announcements.intersection(history.sources)
+                 if c in refs and re.search(r"(?<![0-9.])" + re.escape(v) + r"(?![0-9.])", " ".join(refs[c][1:3]))}
+        if not valid:
+            messages.append(f"沿革页与已修订的版本公告任务须共同引用 A 类依据，其标题或说明须标注 {v}")
+        if not any(v in line and "关键变化" in line for line in read(ROOT/"part1.tex").splitlines()):
+            messages.append(f"请在首页的关键变化标题标明 {v} 并更新摘要")
     return messages
+
+
+def add_source(args):
+    """为一项或多项任务追加来源，并显示应写入正文的引用命令。"""
+    from .book import render_index, validate_sources
+    v = version(args.version)
+    require(v == current(), "请先切到目标版本的稿件，再追加该版本的资料")
+    plan = load_plan(v)
+    records = sources()
+    matches = {t["编号"]: t for t in plan["任务"]}
+    require(set(args.task) <= matches.keys(), "任务编号不存在")
+    old_urls = {url for row in records.values() for name, url in row[3:]}
+    require(args.url not in old_urls, "此链接已在索引中，请直接引用已有资料编号")
+    group = args.group
+    n = max((int(c[1:]) for c in records if c[0] == group), default=0) + 1
+    key = group + str(n)
+    rows = list(records.values())
+    pos = next((i for i, r in enumerate(rows) if r[0][0] > group), len(rows))
+    rows.insert(pos, [key, args.title, args.note, [args.label, args.url]])
+    updated = validate_sources(rows)
+    for task in args.task:
+        if key not in matches[task]["依据"]:
+            matches[task]["依据"].append(key)
+    if args.write:
+        files = {ROOT/k: text for k, text in render_index(v, updated).items()}
+        for k, text in render_index(v, records).items():
+            require(read(ROOT/k) == text, f"{k} 尚未同步，请先核查差异")
+        files[ROOT/"调研"/f"{v}-索引.json"] = dump(rows)
+        files[ledger(v)] = dump(plan)
+        require(not any(p.is_symlink() for p in files), "拒绝写入符号链接")
+        backups = {p: p.read_bytes() for p in files}
+        try:
+            for p, text in files.items():
+                write(p, text)
+        except BaseException:
+            for p, data in backups.items():
+                p.write_bytes(data)
+            raise
+    macro = "cites" if group in "AB" else "clinks"
+    return {"编号": key, "正文引用": "\\" + macro + "{" + key + "}", "关联": args.task, "已写入": args.write,
+            "提醒": "已检查链接格式，仍需人或 Agent 打开原文核对。本操作不会修改任务状态或正文。"}

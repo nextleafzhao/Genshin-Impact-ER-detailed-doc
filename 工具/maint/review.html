@@ -93,10 +93,11 @@ else{
  $("notice").textContent=data.issues.length?"尚有 "+data.issues.length+" 项待处理，当前不能通过核验。":"";
  $("summary").textContent="核对任务与资料（"+data.tasks.length+"） · "+(data.checks["页数"]?data.checks["页数"]+" 页已编译":"未在本轮编译 PDF");
  $("tasks").append(el("p",data.checks["验算"]));
+ if(data.checks["待留意页签"]?.length)$("tasks").append(el("p","这些小节有文字变化，但未关联已修订任务。请核对是否仅有版号或排版变化。 "+data.checks["待留意页签"].join("、")));
  for(const msg of data.issues)$("tasks").append(el("p",msg,"del"));
  for(const t of data.tasks){
-  const s=el("section","");s.append(el("b",t["编号"]+" · "+t["状态"]+"　"+t["事项"]),el("p",t["结论"]||"尚无结论"),el("small","页签 "+t["页签"].join("、")));
-  for(const code of t["依据"]){
+  const s=el("section","");s.append(el("b",t["编号"]+" · "+t["状态"]+"　"+t["事项"]),el("p",t["结论"]||"尚无结论"),el("small","页签 "+[].concat(t["页签"]).join("、")));
+  for(const code of (Array.isArray(t["依据"])?t["依据"]:[])){
    const row=data.refs[code];if(!row)continue;
    const p=el("p",code+"　"+row[0]+"　");
    for(const [label,url] of row.slice(2)){if(!/^https:\/\//.test(url))continue;const a=el("a",label);a.href=url;a.rel="noopener noreferrer";a.target="_blank";p.append(a);}

@@ -1,5 +1,6 @@
 """只改当前版的标识和编译入口。正文陈述、历史版号和章节编号留给编辑核对。"""
 from datetime import date
+from pathlib import Path
 import difflib
 import re
 import tempfile
@@ -64,7 +65,6 @@ def prepare(args):
         # 先写临时文件。任一步骤失败，恢复写入前的内容。
         backups = {n: (ROOT/n).read_bytes() for n in before}
         with tempfile.TemporaryDirectory(dir=ROOT) as td:
-            from pathlib import Path
             temp = Path(td)
             for n, text in after.items():
                 write(temp/n, text)
